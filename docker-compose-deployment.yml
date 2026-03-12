@@ -1,0 +1,9 @@
+services:
+  conch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    pull_policy: build
+    restart: always
+    environment:
+      DISCORD_TOKEN:
