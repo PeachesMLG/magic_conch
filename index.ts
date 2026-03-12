@@ -16,16 +16,22 @@ const client = new Client({
     ],
 });
 
+function escapeDrawtext(text: string): string {
+    return text.replace(/\\/g, "\\\\").replace(/'/g, "'\\\\\\''").replace(/:/g, "\\:");
+}
+
 async function generateConchGif(question: string, answer: string): Promise<Buffer> {
     const inputPath = path.join(__dirname, "conch_small.gif");
     const fontPath = path.join(__dirname, "fonts", "impact.ttf");
+    const safeQuestion = escapeDrawtext(question);
+    const safeAnswer = escapeDrawtext(answer);
 
     const { stdout } = await execa("ffmpeg", [
     "-y",
     "-i", inputPath,
     "-vf",
     `drawtext=fontfile=${fontPath}:
-     text='${question}':
+     text='${safeQuestion}':
      x=(w-text_w)/2:
      y=10:
      fontsize=18:
@@ -34,7 +40,7 @@ async function generateConchGif(question: string, answer: string): Promise<Buffe
      bordercolor=black:
      enable='between(n,0,30)',
      drawtext=fontfile=${fontPath}:
-     text='${answer}':
+     text='${safeAnswer}':
      x=(w-text_w)/2:
      y=h-text_h-10:
      fontsize=32:
@@ -57,7 +63,7 @@ client.once(Events.ClientReady, () => {
 client.on(Events.MessageCreate, async (message: Message) => {
     if (message.author.bot) return;
 
-    if (!client.user || !message.mentions.has(client.user)) return;
+    if (!client.user || !message.content.includes(`<@${client.user.id}>`)) return;
 
     const question = message.content.replace(`<@${client.user.id}>`, "").trim().toUpperCase();
     if (!question) {
