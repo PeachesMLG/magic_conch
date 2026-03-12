@@ -19,7 +19,8 @@ WORKDIR /app
 COPY --from=build /app/dist /app/dist
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/package*.json /app/
-COPY --from=build /app/conch.gif /app/dist/
+COPY --from=build /app/conch_large.gif /app/dist/
+COPY --from=build /app/conch_small.gif /app/dist/
 COPY --from=build /app/fonts /app/dist/fonts
 
 CMD ["node", "dist/index.js"]
